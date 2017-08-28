@@ -324,6 +324,11 @@ config ENERGY_MODEL
 
 	  If in doubt, say N.
 
+config BOEFFLA_WL_BLOCKER
+		bool "Boeffla generic wakelock blocker driver"
+		depends on PM
+		default y
+
 config FOTA_LIMIT
 	bool "Fota limit information node"
 	default n
