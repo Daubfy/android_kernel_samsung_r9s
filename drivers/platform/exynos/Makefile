@@ -50,9 +50,6 @@ obj-y += security/five_tee_driver/
 
 obj-y += security/tzic/
 
-# kperfmon
-obj-y += kperfmon/
-
 # Sensor
 obj-$(CONFIG_SENSORS)		      += sensors/
 

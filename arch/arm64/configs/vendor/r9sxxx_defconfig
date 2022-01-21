@@ -5490,13 +5490,6 @@ CONFIG_SENSORS_FLICKER_SELF_TEST=m
 # CONFIG_TZIC is not set
 
 #
-# samsung Performace manager
-#
-CONFIG_KPERFMON=y
-CONFIG_KPERFMON_BUILD=y
-# end of samsung Performace manager
-
-#
 # Sensor devices
 #
 # CONFIG_SENSORS is not set

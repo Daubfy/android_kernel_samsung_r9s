@@ -34,8 +34,6 @@ source "drivers/platform/exynos/security/five_tee_driver/Kconfig"
 
 source "drivers/platform/exynos/security/tzic/Kconfig"
 
-source "drivers/platform/exynos/kperfmon/Kconfig"
-
 source "drivers/platform/exynos/sensors/Kconfig"
 
 source "drivers/platform/exynos/sensorhub/brcm/Kconfig"
