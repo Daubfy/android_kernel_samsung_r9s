@@ -52,8 +52,6 @@ ifeq ($(BUS_IFACE_SDIO),y)
 ifeq ($(CONFIG_BCMDHD_OOB_HOST_WAKE),y)
 	DHDCFLAGS += -DOOB_INTR_ONLY
 endif
-	# DPC priority
-	DHDCFLAGS += -DCUSTOM_DPC_PRIO_SETTING=98
 	# idle count
 	DHDCFLAGS += -DDHD_USE_IDLECOUNT
 	# SKB TAILPAD to avoid out of boundary memory access
@@ -85,8 +83,6 @@ ifeq ($(CONFIG_BCMDHD_OOB_HOST_WAKE),y)
 endif
 	# Use threaded IRQ for OOB
 	DHDCFLAGS += -DDHD_USE_PCIE_OOB_THREADED_IRQ
-	# DPC priority
-	DHDCFLAGS += -DCUSTOM_DPC_PRIO_SETTING=-1
 	# Set D3_ACK response timeout value
 	DHDCFLAGS += -DD3_ACK_RESP_TIMEOUT=4000
 	# Use Coherent memory for ring
