@@ -2509,8 +2509,7 @@ static int exynos_devfreq_probe(struct platform_device *pdev)
 
 	if (!data->pm_domain) {
 		/* set booting frequency during booting time */
-		exynos_pm_qos_update_request_timeout(&data->boot_pm_qos, data->boot_freq,
-					data->boot_qos_timeout * USEC_PER_SEC);
+		exynos_pm_qos_update_request(&data->boot_pm_qos, data->boot_freq);
 	} else {
 		pm_runtime_enable(&pdev->dev);
 		pm_runtime_get_sync(&pdev->dev);
