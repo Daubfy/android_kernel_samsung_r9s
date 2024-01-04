@@ -4824,7 +4824,7 @@
 				data_lane = <0x04>;
 				cmd_underrun_cnt = <0x26cf>;
 				mres_en = <0x01>;
-				mres_number = <0x01>;
+				mres_number = <0x02>;
 				mres_width = <0x438>;
 				mres_height = <0x960>;
 				mres_dsc_width = <0x21c>;
@@ -4893,7 +4893,7 @@
 				data_lane = <0x04>;
 				cmd_underrun_cnt = <0x1f7e>;
 				mres_en = <0x01>;
-				mres_number = <0x01>;
+				mres_number = <0x02>;
 				mres_width = <0x438>;
 				mres_height = <0x924>;
 				mres_dsc_width = <0x21c>;
@@ -4934,7 +4934,7 @@
 				data_lane = <0x04>;
 				cmd_underrun_cnt = <0x1f7e>;
 				mres_en = <0x01>;
-				mres_number = <0x01>;
+				mres_number = <0x02>;
 				mres_width = <0x438>;
 				mres_height = <0x924>;
 				mres_dsc_width = <0x21c>;
