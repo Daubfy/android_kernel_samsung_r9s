@@ -5070,8 +5070,9 @@ dhd_dpc_thread(void *data)
 		setScheduler(current, SCHED_FIFO, &param);
 	}
 
-#ifdef CUSTOM_DPC_CPUCORE
-	set_cpus_allowed_ptr(current, cpumask_of(CUSTOM_DPC_CPUCORE));
+#ifdef CUSTOM_DPC_CPUMASK
+	set_cpus_allowed_ptr(current,
+		to_cpumask(&(unsigned long){ CUSTOM_DPC_CPUMASK }));
 #endif
 #ifdef CUSTOM_SET_CPUCORE
 	dhd->pub.current_dpc = current;
