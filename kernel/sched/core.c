@@ -1406,6 +1406,7 @@ static inline void enqueue_task(struct rq *rq, struct task_struct *p, int flags)
 		psi_enqueue(p, flags & ENQUEUE_WAKEUP);
 	}
 
+	update_cpu_active_ratio(rq, p, EMS_PART_ENQUEUE);
 	uclamp_rq_inc(rq, p);
 	p->sched_class->enqueue_task(rq, p, flags);
 
@@ -1422,6 +1423,7 @@ static inline void dequeue_task(struct rq *rq, struct task_struct *p, int flags)
 		psi_dequeue(p, flags & DEQUEUE_SLEEP);
 	}
 
+	update_cpu_active_ratio(rq, p, EMS_PART_DEQUEUE);
 	uclamp_rq_dec(rq, p);
 	p->sched_class->dequeue_task(rq, p, flags);
 
@@ -2224,6 +2226,12 @@ static inline
 int select_task_rq(struct task_struct *p, int cpu, int sd_flags, int wake_flags)
 {
 	lockdep_assert_held(&p->pi_lock);
+
+	if (sched_feat(EMS)) {
+		int target_cpu = exynos_select_task_rq(p, cpu, sd_flags, wake_flags);
+		if (target_cpu >= 0)
+			return target_cpu;
+	}
 
 	if (p->nr_cpus_allowed > 1)
 		cpu = p->sched_class->select_task_rq(p, cpu, sd_flags, wake_flags);
@@ -3091,6 +3099,8 @@ void wake_up_new_task(struct task_struct *p)
 	update_rq_clock(rq);
 	post_init_entity_util_avg(p);
 
+	update_cpu_active_ratio(rq, p, EMS_PART_WAKEUP_NEW);
+
 	activate_task(rq, p, ENQUEUE_NOCLOCK);
 	trace_sched_wakeup_new(p);
 	check_preempt_curr(rq, p, WF_FORK);
@@ -3627,6 +3637,8 @@ void sched_exec(void)
 
 	raw_spin_lock_irqsave(&p->pi_lock, flags);
 	dest_cpu = p->sched_class->select_task_rq(p, task_cpu(p), SD_BALANCE_EXEC, 0);
+	if (sched_feat(EMS))
+		dest_cpu = select_task_rq(p, task_cpu(p), SD_BALANCE_EXEC, 0);
 	if (dest_cpu == smp_processor_id())
 		goto unlock;
 
@@ -3729,10 +3741,11 @@ void scheduler_tick(void)
 	curr->sched_class->task_tick(rq, curr, 0);
 	calc_global_load_tick(rq);
 	psi_task_tick(rq);
-
 	rq_unlock(rq, &rf);
 
 	perf_event_task_tick();
+
+	ems_tick(rq);
 
 #ifdef CONFIG_SMP
 	rq->idle_balance = idle_cpu(cpu);
@@ -6114,6 +6127,7 @@ void sched_show_task(struct task_struct *p)
 
 	print_worker_info(KERN_INFO, p);
 	trace_android_vh_sched_show_task(p);
+	secdbg_dtsk_built_print_info(p, false);
 	show_stack(p, NULL);
 	put_task_stack(p);
 }
@@ -7281,6 +7295,30 @@ static inline struct task_group *css_tg(struct cgroup_subsys_state *css)
 	return css ? container_of(css, struct task_group, css) : NULL;
 }
 
+#define EMS_SUPPORT_GROUP_COUNT		4
+extern char *stune_group_name[];
+int cpuctl_task_group_idx(struct task_struct *p)
+{
+	int idx = 0;
+	struct cgroup_subsys_state *css;
+	int i;
+	const char *name;
+
+	rcu_read_lock();
+	css = task_css(p, cpu_cgrp_id);
+	name = css->cgroup->kn->name;
+	rcu_read_unlock();
+
+	for (i = 0; i < EMS_SUPPORT_GROUP_COUNT; i++) {
+		if (name && !strcmp(name, stune_group_name[i])) {
+			idx = i;
+			break;
+		}
+	}
+
+	return idx;
+}
+
 static struct cgroup_subsys_state *
 cpu_cgroup_css_alloc(struct cgroup_subsys_state *parent_css)
 {
@@ -7382,6 +7420,10 @@ static int cpu_cgroup_can_attach(struct cgroup_taskset *tset)
 		if (ret)
 			break;
 	}
+
+	if (!ret)
+		freqboost_can_attach(tset);
+
 	return ret;
 }
 

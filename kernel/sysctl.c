@@ -1331,6 +1331,15 @@ static struct ctl_table kern_table[] = {
 		.extra2		= SYSCTL_ONE,
 	},
 #endif
+#ifdef CONFIG_SCHED_EMS
+	{
+		.procname	= "sched_util_est_clamp",
+		.data		= &sysctl_sched_util_est_clamp,
+		.maxlen		= sizeof(unsigned int),
+		.mode		= 0644,
+		.proc_handler	= sysctl_sched_util_est_handler,
+	},
+#endif
 	{ }
 };
 
