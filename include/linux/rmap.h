@@ -197,8 +197,8 @@ void page_add_anon_rmap(struct page *, struct vm_area_struct *,
 		unsigned long, bool);
 void do_page_add_anon_rmap(struct page *, struct vm_area_struct *,
 			   unsigned long, int);
-void __page_add_new_anon_rmap(struct page *, struct vm_area_struct *,
-			      unsigned long, bool);
+void __page_add_new_anon_rmap(struct page *page, struct vm_area_struct *vma,
+			      unsigned long address, bool compound);
 static inline void page_add_new_anon_rmap(struct page *page,
 					  struct vm_area_struct *vma,
 					  unsigned long address, bool compound)

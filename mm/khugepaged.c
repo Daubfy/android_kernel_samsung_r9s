@@ -918,10 +918,8 @@ static bool __collapse_huge_page_swapin(struct mm_struct *mm,
 		.flags = FAULT_FLAG_ALLOW_RETRY,
 		.pmd = pmd,
 		.pgoff = linear_page_index(vma, address),
-#ifdef CONFIG_SPECULATIVE_PAGE_FAULT
 		.vma_flags = vma->vm_flags,
 		.vma_page_prot = vma->vm_page_prot,
-#endif
 	};
 
 	/* we only decide to swapin, if there is enough young ptes */

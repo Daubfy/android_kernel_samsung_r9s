@@ -54,25 +54,6 @@ static inline bool vma_has_changed(struct vm_fault *vmf)
 
 	return ret || seq != vmf->sequence;
 }
-static inline pgprot_t get_fault_vma_prot(struct vm_fault *vmf)
-{
-	return vmf->vma_page_prot;
-}
-
-static inline long unsigned int get_fault_vma_flags(struct vm_fault *vmf)
-{
-	return vmf->vma_flags;
-}
-#else
-static inline pgprot_t get_fault_vma_prot(struct vm_fault *vmf)
-{
-	return vmf->vma->vm_page_prot;
-}
-
-static inline long unsigned int get_fault_vma_flags(struct vm_fault *vmf)
-{
-	return vmf->vma->vm_flags;
-}
 #endif /* CONFIG_SPECULATIVE_PAGE_FAULT */
 
 void free_pgtables(struct mmu_gather *tlb, struct vm_area_struct *start_vma,

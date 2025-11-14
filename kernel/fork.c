@@ -611,7 +611,7 @@ static __latent_entropy int dup_mmap(struct mm_struct *mm,
 				 * it until the TLB are flushed below.
 				 */
 				last = mpnt;
-				vm_raw_write_begin(mpnt);
+				vm_write_begin(mpnt);
 			}
 			retval = copy_page_range(mm, oldmm, mpnt);
 		}
@@ -639,7 +639,7 @@ out:
 			if (last->vm_flags & VM_DONTCOPY)
 				continue;
 			if (!(last->vm_flags & VM_WIPEONFORK))
-				vm_raw_write_end(last);
+				vm_write_end(last);
 		}
 	}
 

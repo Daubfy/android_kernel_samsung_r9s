@@ -450,7 +450,6 @@ static void validate_mm(struct mm_struct *mm)
 RB_DECLARE_CALLBACKS_MAX(static, vma_gap_callbacks,
 			 struct vm_area_struct, vm_rb,
 			 unsigned long, rb_subtree_gap, vma_compute_gap)
-
 #ifdef CONFIG_SPECULATIVE_PAGE_FAULT
 #define mm_rb_write_lock(mm)	write_lock(&(mm)->mm_rb_lock)
 #define mm_rb_write_unlock(mm)	write_unlock(&(mm)->mm_rb_lock)
@@ -1219,8 +1218,7 @@ struct vm_area_struct *__vma_merge(struct mm_struct *mm,
 			struct anon_vma *anon_vma, struct file *file,
 			pgoff_t pgoff, struct mempolicy *policy,
 			struct vm_userfaultfd_ctx vm_userfaultfd_ctx,
-			const char __user *anon_name,
-			bool keep_locked)
+			const char __user *anon_name, bool keep_locked)
 {
 	pgoff_t pglen = (end - addr) >> PAGE_SHIFT;
 	struct vm_area_struct *area, *next;
@@ -1868,7 +1866,6 @@ unsigned long mmap_region(struct file *file, unsigned long addr,
 	vma->vm_flags = vm_flags;
 	vma->vm_page_prot = vm_get_page_prot(vm_flags);
 	vma->vm_pgoff = pgoff;
-	INIT_VMA(vma);
 
 	if (file) {
 		if (vm_flags & VM_DENYWRITE) {
@@ -1933,7 +1930,7 @@ out:
 					is_vm_hugetlb_page(vma) ||
 					vma == get_gate_vma(current->mm))
 			WRITE_ONCE(vma->vm_flags,
-				   vma->vm_flags &= VM_LOCKED_CLEAR_MASK);
+				   vma->vm_flags & VM_LOCKED_CLEAR_MASK);
 		else
 			mm->locked_vm += (len >> PAGE_SHIFT);
 	}
@@ -2199,19 +2196,9 @@ arch_get_unmapped_area(struct file *filp, unsigned long addr,
 	struct vm_area_struct *vma, *prev;
 	struct vm_unmapped_area_info info;
 	const unsigned long mmap_end = arch_get_mmap_end(addr);
-	static DEFINE_RATELIMIT_STATE(mmap_rs, DEFAULT_RATELIMIT_INTERVAL,
-						DEFAULT_RATELIMIT_BURST);
 
-	if (len > mmap_end - mmap_min_addr) {
-		if (__ratelimit(&mmap_rs)) {
-			printk(KERN_ERR "%s %d - (len > TASK_SIZE - mmap_min_addr) len=0x%lx "
-				"TASK_SIZE=0x%lx mmap_min_addr=0x%lx pid=%d total_vm=0x%lx addr=0x%lx\n",
-				__func__, __LINE__,
-				len, TASK_SIZE, mmap_min_addr, current->pid,
-				current->mm->total_vm, addr);
-		}
+	if (len > mmap_end - mmap_min_addr)
 		return -ENOMEM;
-	}
 
 	if (flags & MAP_FIXED)
 		return addr;
@@ -2231,19 +2218,7 @@ arch_get_unmapped_area(struct file *filp, unsigned long addr,
 	info.high_limit = mmap_end;
 	info.align_mask = 0;
 	info.align_offset = 0;
-	addr = vm_unmapped_area(&info);
-	if (addr == -ENOMEM) {
-		if (__ratelimit(&mmap_rs)) {
-			printk(KERN_ERR "%s %d - NOMEM from vm_unmapped_area "
-				"pid=%d total_vm=0x%lx flags=0x%lx length=0x%lx low_limit=0x%lx "
-				"high_limit=0x%lx align_mask=0x%lx\n",
-				__func__, __LINE__,
-				current->pid, current->mm->total_vm,
-				info.flags, info.length, info.low_limit,
-				info.high_limit, info.align_mask);
-		}
-	}
-	return addr;
+	return vm_unmapped_area(&info);
 }
 #endif
 
@@ -2261,20 +2236,10 @@ arch_get_unmapped_area_topdown(struct file *filp, unsigned long addr,
 	struct mm_struct *mm = current->mm;
 	struct vm_unmapped_area_info info;
 	const unsigned long mmap_end = arch_get_mmap_end(addr);
-	static DEFINE_RATELIMIT_STATE(mmap_rs, DEFAULT_RATELIMIT_INTERVAL,
-						DEFAULT_RATELIMIT_BURST);
 
 	/* requested length too big for entire address space */
-	if (len > mmap_end - mmap_min_addr) {
-		if (__ratelimit(&mmap_rs)) {
-			printk(KERN_ERR "%s %d - (len > TASK_SIZE - mmap_min_addr) len=%lx "
-				"TASK_SIZE=0x%lx mmap_min_addr=0x%lx pid=%d total_vm=0x%lx addr=0x%lx\n",
-				__func__, __LINE__,
-				len, TASK_SIZE, mmap_min_addr, current->pid,
-				current->mm->total_vm, addr);
-		}
+	if (len > mmap_end - mmap_min_addr)
 		return -ENOMEM;
-	}
 
 	if (flags & MAP_FIXED)
 		return addr;
@@ -2309,17 +2274,6 @@ arch_get_unmapped_area_topdown(struct file *filp, unsigned long addr,
 		info.low_limit = TASK_UNMAPPED_BASE;
 		info.high_limit = mmap_end;
 		addr = vm_unmapped_area(&info);
-	}
-	if (addr == -ENOMEM) {
-		if (__ratelimit(&mmap_rs)) {
-			printk(KERN_ERR "%s %d - NOMEM from vm_unmapped_area "
-				"pid=%d total_vm=0x%lx flags=0x%lx length=0x%lx low_limit=0x%lx "
-				"high_limit=0x%lx align_mask=0x%lx\n",
-				__func__, __LINE__,
-				current->pid, current->mm->total_vm,
-				info.flags, info.length, info.low_limit,
-				info.high_limit, info.align_mask);
-		}
 	}
 
 	return addr;
@@ -2567,9 +2521,7 @@ int expand_upwards(struct vm_area_struct *vma, unsigned long address)
 					mm->locked_vm += grow;
 				vm_stat_account(mm, vma->vm_flags, grow);
 				anon_vma_interval_tree_pre_update_vma(vma);
-				vm_write_begin(vma);
-				WRITE_ONCE(vma->vm_end, address);
-				vm_write_end(vma);
+				vma->vm_end = address;
 				anon_vma_interval_tree_post_update_vma(vma);
 				if (vma->vm_next)
 					vma_gap_update(vma->vm_next);
@@ -2649,10 +2601,8 @@ int expand_downwards(struct vm_area_struct *vma,
 					mm->locked_vm += grow;
 				vm_stat_account(mm, vma->vm_flags, grow);
 				anon_vma_interval_tree_pre_update_vma(vma);
-				vm_write_begin(vma);
 				WRITE_ONCE(vma->vm_start, address);
 				WRITE_ONCE(vma->vm_pgoff, vma->vm_pgoff - grow);
-				vm_write_end(vma);
 				anon_vma_interval_tree_post_update_vma(vma);
 				vma_gap_update(vma);
 				spin_unlock(&mm->page_table_lock);
@@ -3242,7 +3192,6 @@ static int do_brk_flags(unsigned long addr, unsigned long len, unsigned long fla
 	}
 
 	vma_set_anonymous(vma);
-	INIT_VMA(vma);
 	vma->vm_start = addr;
 	vma->vm_end = addr + len;
 	vma->vm_pgoff = pgoff;
@@ -3438,8 +3387,9 @@ struct vm_area_struct *copy_vma(struct vm_area_struct **vmap,
 	 * new_vma == next in case B,3
 	 */
 	new_vma = __vma_merge(mm, prev, addr, addr + len, vma->vm_flags,
-			    vma->anon_vma, vma->vm_file, pgoff, vma_policy(vma),
-			    vma->vm_userfaultfd_ctx, vma_get_anon_name(vma), true);
+			      vma->anon_vma, vma->vm_file, pgoff,
+			      vma_policy(vma), vma->vm_userfaultfd_ctx,
+				vma_get_anon_name(vma), true);
 	if (new_vma) {
 		/*
 		 * Source vma may have been merged into new_vma
@@ -3622,7 +3572,6 @@ static struct vm_area_struct *__install_special_mapping(
 	if (unlikely(vma == NULL))
 		return ERR_PTR(-ENOMEM);
 
-	INIT_VMA(vma);
 	vma->vm_start = addr;
 	vma->vm_end = addr + len;
 

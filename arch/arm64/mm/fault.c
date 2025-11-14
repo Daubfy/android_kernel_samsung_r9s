@@ -412,12 +412,10 @@ static void do_bad_area(unsigned long addr, unsigned int esr, struct pt_regs *re
 #define VM_FAULT_BADMAP		((__force vm_fault_t)0x010000)
 #define VM_FAULT_BADACCESS	((__force vm_fault_t)0x020000)
 
-static vm_fault_t __do_page_fault(struct vm_area_struct *vma, unsigned long addr,
+static int __do_page_fault(struct vm_area_struct *vma, unsigned long addr,
 			   unsigned int mm_flags, unsigned long vm_flags)
 {
-	vm_fault_t fault;
 
-	fault = VM_FAULT_BADMAP;
 	if (unlikely(!vma))
 		return VM_FAULT_BADMAP;
 
