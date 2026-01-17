@@ -22,9 +22,6 @@ obj-y += sti/abc/
 obj-y += vibrator/common/
 obj-y += vibrator/maxim/
 
-# uH
-obj-$(CONFIG_UH)		          += uh/
-
 # vision drivers
 obj-$(CONFIG_VISION_SUPPORT)	+= vision/
 
