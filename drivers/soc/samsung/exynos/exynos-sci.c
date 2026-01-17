@@ -697,7 +697,9 @@ int cam_llc_enable(bool on)
 	sci_data->llc_on_flag = on;
 
 	if (on) {
+#if IS_ENABLED(CONFIG_EXYNOS_SCI_DBG)
 		set_exynos_sci_llc_debug_mode(0);
+#endif
 		set_llc_gov_en(0);
 	} else {
 		set_llc_gov_en(1);
@@ -723,7 +725,9 @@ int llc_off_disable(bool off)
 	if (sci_data->llc_on_flag)
 		return 0;
 
+#if IS_ENABLED(CONFIG_EXYNOS_SCI_DBG)
 	set_exynos_sci_llc_debug_mode(off);
+#endif
 	set_llc_gov_en(!off);
 
 	spin_lock_irqsave(&sci_data->lock, flags);
@@ -1406,13 +1410,18 @@ static ssize_t llc_off_disable_show(struct device *dev,
 					struct platform_device, dev);
 	struct exynos_sci_data *data = platform_get_drvdata(pdev);
 	ssize_t count = 0;
+
+#if IS_ENABLED(CONFIG_EXYNOS_SCI_DBG)
 	bool debug_mode = get_exynos_sci_llc_debug_mode();
+#endif
 
 	count += snprintf(buf + count, PAGE_SIZE, "llc_gov_en: %d\n",
 			data->gov_data->llc_gov_en);
 
+#if IS_ENABLED(CONFIG_EXYNOS_SCI_DBG)
 	count += snprintf(buf + count, PAGE_SIZE, "debug_mode: %d\n",
 			debug_mode);
+#endif
 
 	count += snprintf(buf + count, PAGE_SIZE, "llc_en: %d\n",
 			exynos_llc_enable);
@@ -1895,7 +1904,9 @@ static int exynos_sci_probe(struct platform_device *pdev)
 #if IS_ENABLED(CONFIG_USE_LLC_LOG)
 	exynos_sci_llc_dump_config(data);
 #else
+#if IS_ENABLED(CONFIG_EXYNOS_SCI_DBG)
 	carveout_reserved_mem(rmem);
+#endif
 	SCI_INFO("%s: No use llc log mem\n", __func__);
 #endif
 
