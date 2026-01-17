@@ -1,7 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0
 
-source "drivers/platform/exynos/knox/Kconfig"
-
 source "drivers/platform/exynos/bts/Kconfig"
 
 source "drivers/platform/exynos/drb/Kconfig"
