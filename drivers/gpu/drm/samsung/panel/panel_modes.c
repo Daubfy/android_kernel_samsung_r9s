@@ -184,7 +184,7 @@ void panel_mode_set_name(struct panel_display_mode *mode)
 {
 	snprintf(mode->name, PANEL_DISPLAY_MODE_NAME_LEN, "%dx%d@%d%s",
 			mode->width, mode->height, mode->refresh_rate,
-			(mode->refresh_mode == REFRESH_MODE_NS) ? "NS" : "HS");
+			REFRESH_MODE_STR(mode->refresh_mode));
 }
 EXPORT_SYMBOL(panel_mode_set_name);
 

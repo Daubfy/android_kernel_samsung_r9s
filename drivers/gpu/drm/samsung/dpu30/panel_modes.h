@@ -19,15 +19,18 @@
 /**
  * @REFRESH_MODE_NS: normal speed refresh mode
  * @REFRESH_MODE_HS: high speed refresh mode
+ * @REFRESH_MODE_PHS: passive high speed refresh mode
  */
 enum refresh_mode {
 	REFRESH_MODE_NS,
 	REFRESH_MODE_HS,
+	REFRESH_MODE_PHS,
 	MAX_REFRESH_MODE,
 };
 
 #define REFRESH_MODE_STR(_refresh_mode_) \
-	((_refresh_mode_ == (REFRESH_MODE_NS)) ? "NS" : "HS")
+	((_refresh_mode_ == (REFRESH_MODE_NS)) ? "NS" : \
+	(_refresh_mode_ == (REFRESH_MODE_PHS)) ? "PHS" : "HS")
 
 struct panel_display_mode {
 	/**

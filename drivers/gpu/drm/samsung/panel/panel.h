@@ -911,6 +911,7 @@ struct panel_dsc {
 enum vrr_mode {
 	VRR_NORMAL_MODE,
 	VRR_HS_MODE,
+	VRR_PHS_MODE,
 	MAX_VRR_MODE,
 };
 
