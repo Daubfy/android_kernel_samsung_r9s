@@ -2093,8 +2093,21 @@ ifneq ($(filter -DDHD_STATUS_LOGGING,$(DHDCFLAGS)),)
 DHDOFILES += dhd_statlog.o
 endif
 
+ifneq ($(CONFIG_BCM4375),)
+bcmdhd4375-y := $(DHDOFILES)
+obj-$(DRIVER_TYPE) += bcmdhd4375.o
+
+BCM4375_SYMS := dhd_host_recover_link dhd_smmu_fault_handler dhd_dongle_mem_dump \
+                dhd_bus_check_driver_up dhd_wlan_mem_prealloc dhd_init_wlan_mem \
+                dhd_exit_wlan_mem dhd_get_wlan_oob_gpio dhd_get_wlan_oob_gpio_number \
+                dhd_wlan_resources dhd_wlan_control
+
+ccflags-y += $(foreach sym,$(BCM4375_SYMS),-D$(sym)=bcmdhd4375_$(sym))
+
+else
 dhd-y := $(DHDOFILES)
 obj-$(DRIVER_TYPE)   += dhd.o
+endif
 
 all:
 	@echo "$(MAKE) --no-print-directory -C $(KDIR) SUBDIRS=$(CURDIR) modules"
