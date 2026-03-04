@@ -1,0 +1,7 @@
+#
+# Mobicore Configuration
+#
+
+if SOC_EXYNOS2100
+source "drivers/platform/exynos/gud/gud-exynos2100/Kconfig"
+endif

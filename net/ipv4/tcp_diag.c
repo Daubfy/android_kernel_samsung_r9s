@@ -30,6 +30,7 @@ static void tcp_diag_get_info(struct sock *sk, struct inet_diag_msg *r,
 					     READ_ONCE(tp->copied_seq), 0);
 		r->idiag_wqueue = READ_ONCE(tp->write_seq) - tp->snd_una;
 	}
+
 	if (info)
 		tcp_get_info(sk, info);
 }

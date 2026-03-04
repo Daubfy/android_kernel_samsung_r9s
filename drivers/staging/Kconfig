@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0
+
+source "drivers/staging/samsung/Kconfig"
+
 menuconfig STAGING
 	bool "Staging drivers"
 	---help---

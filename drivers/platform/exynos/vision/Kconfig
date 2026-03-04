@@ -1,0 +1,17 @@
+comment "Samsung vision driver"
+menuconfig VISION_SUPPORT
+	tristate "Vision Support"
+	select VISION_CORE
+	help
+	  If you want to use hardware acceleration for vision
+	  enable this option and other options below.
+
+if VISION_SUPPORT
+
+source "drivers/platform/exynos/vision/vision-core/Kconfig"
+
+source "drivers/platform/exynos/vision/dsp/Kconfig"
+
+source "drivers/platform/exynos/vision/npu/core/Kconfig"
+
+endif # VISION_SUPPORT

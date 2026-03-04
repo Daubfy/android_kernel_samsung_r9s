@@ -5,6 +5,12 @@
 menuconfig SOC_SAMSUNG
 	bool "Samsung SoC driver support" if COMPILE_TEST
 
+config SOC_EXYNOS2100
+	bool "Samsung EXYNOS2100"
+	select SOC_SAMSUNG
+	help
+	Support Samsung SOC Exynos2100.
+
 if SOC_SAMSUNG
 
 config EXYNOS_CHIPID
@@ -26,5 +32,7 @@ config EXYNOS_PMU_ARM_DRIVERS
 config EXYNOS_PM_DOMAINS
 	bool "Exynos PM domains" if COMPILE_TEST
 	depends on PM_GENERIC_DOMAINS || COMPILE_TEST
+
+source "drivers/soc/samsung/exynos/Kconfig"
 
 endif

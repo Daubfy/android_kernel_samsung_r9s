@@ -92,3 +92,9 @@ obj-$(CONFIG_FUEL_GAUGE_SC27XX)	+= sc27xx_fuel_gauge.o
 obj-$(CONFIG_CHARGER_UCS1002)	+= ucs1002_power.o
 obj-$(CONFIG_CHARGER_BD70528)	+= bd70528-charger.o
 obj-$(CONFIG_CHARGER_WILCO)	+= wilco-charger.o
+
+obj-y += samsung/common/
+obj-y += samsung/charger/max77705_charger/
+obj-y += samsung/charger/sm5451_charger/
+obj-y += samsung/fuelgauge/max77705_fuelgauge/
+obj-y += samsung/wireless/

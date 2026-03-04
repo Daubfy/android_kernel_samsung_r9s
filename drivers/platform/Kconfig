@@ -2,8 +2,13 @@
 if X86
 source "drivers/platform/x86/Kconfig"
 endif
+
 if MIPS
 source "drivers/platform/mips/Kconfig"
+endif
+
+if EXYNOS_PLATFORMS
+source "drivers/platform/exynos/Kconfig"
 endif
 
 source "drivers/platform/goldfish/Kconfig"

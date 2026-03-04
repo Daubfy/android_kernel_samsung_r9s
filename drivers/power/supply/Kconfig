@@ -711,4 +711,10 @@ config CHARGER_WILCO
 	  information can be found in
 	  Documentation/ABI/testing/sysfs-class-power-wilco
 
+source "drivers/power/supply/samsung/common/Kconfig"
+source "drivers/power/supply/samsung/charger/max77705_charger/Kconfig"
+source "drivers/power/supply/samsung/charger/sm5451_charger/Kconfig"
+source "drivers/power/supply/samsung/fuelgauge/max77705_fuelgauge/Kconfig"
+source "drivers/power/supply/samsung/wireless/Kconfig"
+
 endif # POWER_SUPPLY

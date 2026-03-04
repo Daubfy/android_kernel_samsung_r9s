@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0
+ifneq ($(filter y,$(CONFIG_SOC_EXYNOS2100)),)
+subdir-y += exynos
+else
 subdir-y += actions
 subdir-y += al
 subdir-y += allwinner
@@ -28,3 +31,4 @@ subdir-y += synaptics
 subdir-y += ti
 subdir-y += xilinx
 subdir-y += zte
+endif

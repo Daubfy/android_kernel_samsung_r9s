@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: GPL-2.0
+
+source "drivers/platform/exynos/knox/Kconfig"
+
+source "drivers/platform/exynos/bts/Kconfig"
+
+source "drivers/platform/exynos/drb/Kconfig"
+
+source "drivers/platform/exynos/mcps/Kconfig"
+
+source "drivers/platform/exynos/muic/common/Kconfig"
+
+source "drivers/platform/exynos/sti/abc/Kconfig"
+
+source "drivers/platform/exynos/hall/Kconfig"
+
+source "drivers/platform/exynos/vibrator/common/Kconfig"
+
+source "drivers/platform/exynos/vibrator/maxim/Kconfig"
+
+source "drivers/platform/exynos/vision/Kconfig"
+
+source "drivers/platform/exynos/spu_verify/Kconfig"
+
+source "drivers/platform/exynos/optics/Kconfig"
+
+source "drivers/platform/exynos/kq/nad/Kconfig"
+
+source "drivers/platform/exynos/kq/balancer/Kconfig"
+
+source "drivers/platform/exynos/security/icdrv/Kconfig"
+
+source "drivers/platform/exynos/security/five_tee_driver/Kconfig"
+
+source "drivers/platform/exynos/security/tzic/Kconfig"
+
+source "drivers/platform/exynos/kperfmon/Kconfig"
+
+source "drivers/platform/exynos/sensors/Kconfig"
+
+source "drivers/platform/exynos/sensorhub/brcm/Kconfig"
+
+source "drivers/platform/exynos/sensorhub/brcm/bbdpl/Kconfig"
+
+source "drivers/platform/exynos/sensors_lego/Kconfig"
+
+source "drivers/platform/exynos/tzdev/Kconfig"
+
+source "drivers/platform/exynos/tui/Kconfig"

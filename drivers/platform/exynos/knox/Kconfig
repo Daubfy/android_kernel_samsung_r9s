@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: GPL-2.0
+
+comment "Samsung Knox Security Driver"
+
+source "drivers/platform/exynos/knox/ngksm/Kconfig"
+
+source "drivers/platform/exynos/knox/hdm/Kconfig"
+
