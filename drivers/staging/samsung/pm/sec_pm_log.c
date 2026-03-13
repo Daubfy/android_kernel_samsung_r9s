@@ -16,6 +16,7 @@
 #include <linux/of.h>
 #include <linux/proc_fs.h>
 #include <linux/seq_file.h>
+#include <linux/slab.h>
 #include <linux/sched/clock.h>
 #include <soc/samsung/exynos_pm_qos.h>
 #include <soc/samsung/debug-snapshot-log.h>
@@ -43,9 +44,27 @@ struct sec_pm_log_idx {
 	atomic_t exynos_pm_qos_idx;
 };
 
-static unsigned long curr_exynos_pm_qos_idx;
-
-#define QOS_NUM_OF_EXCLUSIVE_CLASSES	2
+static const char pm_qos_class_name[EXYNOS_PM_QOS_NUM_CLASSES][24] = {
+	"NULL", "NETWORK_LATENCY",
+	"CLUSTER0_FREQ_MIN", "CLUSTER0_FREQ_MAX",
+	"CLUSTER1_FREQ_MIN", "CLUSTER1_FREQ_MAX",
+	"CLUSTER2_FREQ_MIN", "CLUSTER2_FREQ_MAX",
+	"CPU_ONLINE_MIN", "CPU_ONLINE_MAX",
+	"DEVICE_THROUGHPUT", "INTCAM_THROUGHPUT",
+	"DEVICE_THROUGHPUT_MAX", "INTCAM_THROUGHPUT_MAX",
+	"BUS_THROUGHPUT", "BUS_THROUGHPUT_MAX",
+	"DISPLAY_THROUGHPUT", "DISPLAY_THROUGHPUT_MAX",
+	"CAM_THROUGHPUT", "AUD_THROUGHPUT",
+	"CAM_THROUGHPUT_MAX", "AUD_THROUGHPUT_MAX",
+	"MFC_THROUGHPUT", "NPU_THROUGHPUT",
+	"MFC_THROUGHPUT_MAX", "NPU_THROUGHPUT_MAX",
+	"GPU_THROUGHPUT_MIN", "GPU_THROUGHPUT_MAX",
+	"VCP_THROUGHPUT", "VCP_THROUGHPUT_MAX",
+	"CSIS_THROUGHPUT", "CSIS_THROUGHPUT_MAX",
+	"ISP_THROUGHPUT", "ISP_THROUGHPUT_MAX",
+	"MFC1_THROUGHPUT", "MFC1_THROUGHPUT_MAX",
+	"NETWORK_THROUGHPUT",
+};
 
 static char pm_qos_exclusive_class[EXYNOS_PM_QOS_NUM_CLASSES] = {
 	[PM_QOS_DEVICE_THROUGHPUT] = 1,
@@ -53,7 +72,7 @@ static char pm_qos_exclusive_class[EXYNOS_PM_QOS_NUM_CLASSES] = {
 	[PM_QOS_NETWORK_THROUGHPUT] = 1,
 };
 
-struct proc_dir_entry *sec_pm_log_parent;
+static struct proc_dir_entry *sec_pm_log_parent;
 
 static DEFINE_SPINLOCK(exynos_pm_qos_lock);
 
@@ -82,7 +101,7 @@ static int sec_pm_exynos_pm_qos_notifier(struct notifier_block *nb,
 	pm_log->exynos_pm_qos[i].time = local_clock();
 	pm_log->exynos_pm_qos[i].pm_qos_class = req->exynos_pm_qos_class;
 	pm_log->exynos_pm_qos[i].value = val;
-	strncpy(pm_log->exynos_pm_qos[i].func, req->func, QOS_FUNC_NAME_LEN - 1);
+	strscpy(pm_log->exynos_pm_qos[i].func, req->func, QOS_FUNC_NAME_LEN);
 	pm_log->exynos_pm_qos[i].line = req->line;
 	spin_unlock_irqrestore(&exynos_pm_qos_lock, flags);
 
@@ -94,7 +113,6 @@ static void sec_pm_log_register_notifier(struct sec_pm_log_info *info)
 	int ret, i;
 
 	dev_info(info->dev, "%s\n", __func__);
-
 
 	for (i = PM_QOS_DEVICE_THROUGHPUT; i < EXYNOS_PM_QOS_NUM_CLASSES; i++) {
 		if (pm_qos_exclusive_class[i])
@@ -127,33 +145,11 @@ static void sec_pm_log_unregister_notifier(struct sec_pm_log_info *info)
 
 static int exynos_pm_qos_seq_show(struct seq_file *m, void *v)
 {
-	const char pm_qos_class_name[EXYNOS_PM_QOS_NUM_CLASSES][24] = {
-		"NULL", "NETWORK_LATENCY",
-		"CLUSTER0_FREQ_MIN", "CLUSTER0_FREQ_MAX",
-		"CLUSTER1_FREQ_MIN", "CLUSTER1_FREQ_MAX",
-		"CLUSTER2_FREQ_MIN", "CLUSTER2_FREQ_MAX",
-		"CPU_ONLINE_MIN", "CPU_ONLINE_MAX",
-		"DEVICE_THROUGHPUT", "INTCAM_THROUGHPUT",
-		"DEVICE_THROUGHPUT_MAX", "INTCAM_THROUGHPUT_MAX",
-		"BUS_THROUGHPUT", "BUS_THROUGHPUT_MAX",
-		"DISPLAY_THROUGHPUT", "DISPLAY_THROUGHPUT_MAX",
-		"CAM_THROUGHPUT", "AUD_THROUGHPUT",
-		"CAM_THROUGHPUT_MAX", "AUD_THROUGHPUT_MAX",
-		"MFC_THROUGHPUT", "NPU_THROUGHPUT",
-		"MFC_THROUGHPUT_MAX", "NPU_THROUGHPUT_MAX",
-		"GPU_THROUGHPUT_MIN", "GPU_THROUGHPUT_MAX",
-		"VCP_THROUGHPUT", "VCP_THROUGHPUT_MAX",
-		"CSIS_THROUGHPUT", "CSIS_THROUGHPUT_MAX",
-		"ISP_THROUGHPUT", "ISP_THROUGHPUT_MAX",
-		"MFC1_THROUGHPUT", "MFC1_THROUGHPUT_MAX",
-		"NETWORK_THROUGHPUT",
-	};
-
 	int i = *(loff_t *)v;
 	unsigned long size = ARRAY_SIZE(pm_log->exynos_pm_qos);
+	unsigned long *curr_idx = m->private;
 	unsigned long idx;
 	unsigned long flags;
-
 	struct __pm_qos_log qos;
 	const char *class;
 	unsigned long rem_nsec;
@@ -161,27 +157,26 @@ static int exynos_pm_qos_seq_show(struct seq_file *m, void *v)
 	if (i >= size)
 		return 0;
 
-	if (i == 0) {
-		curr_exynos_pm_qos_idx =
-			atomic_read(&pm_log_idx.exynos_pm_qos_idx);
+	if (!curr_idx)
+		return -ENOMEM;
 
+	if (i == 0)
 		seq_puts(m, "time\t\t\tclass\t\t\t\tfrequency\tfunction\n");
-	}
 
-	idx = curr_exynos_pm_qos_idx;
-	idx &= size - 1;
+	idx = *curr_idx & (size - 1);
 
 	spin_lock_irqsave(&exynos_pm_qos_lock, flags);
 
 	qos.time = pm_log->exynos_pm_qos[idx].time;
 	if (!qos.time) {
 		spin_unlock_irqrestore(&exynos_pm_qos_lock, flags);
+		(*curr_idx)--;
 		return 0;
 	}
 
 	qos.pm_qos_class = pm_log->exynos_pm_qos[idx].pm_qos_class;
 	qos.value = pm_log->exynos_pm_qos[idx].value;
-	strncpy(qos.func, pm_log->exynos_pm_qos[idx].func, QOS_FUNC_NAME_LEN);
+	strscpy(qos.func, pm_log->exynos_pm_qos[idx].func, QOS_FUNC_NAME_LEN);
 	qos.line = pm_log->exynos_pm_qos[idx].line;
 
 	spin_unlock_irqrestore(&exynos_pm_qos_lock, flags);
@@ -198,7 +193,7 @@ static int exynos_pm_qos_seq_show(struct seq_file *m, void *v)
 			rem_nsec / NSEC_PER_USEC, class,
 			qos.value, qos.func, qos.line);
 
-	curr_exynos_pm_qos_idx--;
+	(*curr_idx)--;
 
 	return 0;
 }
@@ -206,11 +201,21 @@ static int exynos_pm_qos_seq_show(struct seq_file *m, void *v)
 static void *exynos_pm_qos_seq_start(struct seq_file *f, loff_t *pos)
 {
 	unsigned long size = ARRAY_SIZE(pm_log->exynos_pm_qos);
+	unsigned long *curr_idx;
 
-	if (*pos)
-		curr_exynos_pm_qos_idx++;
+	if (*pos >= size)
+		return NULL;
 
-	return (*pos < size) ? pos : NULL;
+	if (*pos == 0) {
+		curr_idx = kmalloc(sizeof(*curr_idx), GFP_KERNEL);
+		if (!curr_idx)
+			return NULL;
+
+		*curr_idx = atomic_read(&pm_log_idx.exynos_pm_qos_idx);
+		f->private = curr_idx;
+	}
+
+	return pos;
 }
 
 static void *exynos_pm_qos_seq_next(struct seq_file *f, void *v, loff_t *pos)
@@ -226,7 +231,8 @@ static void *exynos_pm_qos_seq_next(struct seq_file *f, void *v, loff_t *pos)
 
 static void exynos_pm_qos_seq_stop(struct seq_file *f, void *v)
 {
-	/* Nothing to do */
+	kfree(f->private);
+	f->private = NULL;
 }
 
 static const struct seq_operations exynos_pm_qos_fops = {
@@ -242,7 +248,7 @@ static int sec_pm_log_procfs_init(struct sec_pm_log_info *info)
 	if (!sec_pm_log_parent) {
 		dev_err(info->dev, "%s: Failed to create procfs root\n",
 				__func__);
-		return -1;
+		return -ENOMEM;
 	}
 
 	proc_create_seq("exynos_pm_qos", 0, sec_pm_log_parent,
@@ -263,6 +269,11 @@ static int sec_pm_log_probe(struct platform_device *pdev)
 {
 	struct sec_pm_log_info *info;
 
+	if (pm_log) {
+		dev_err(&pdev->dev, "%s: already probed\n", __func__);
+		return -EBUSY;
+	}
+
 	info = devm_kzalloc(&pdev->dev, sizeof(*info), GFP_KERNEL);
 	if (!info) {
 		dev_err(&pdev->dev, "%s: Fail to alloc info\n", __func__);
@@ -279,7 +290,7 @@ static int sec_pm_log_probe(struct platform_device *pdev)
 	info->dev = &pdev->dev;
 
 	if (sec_pm_log_procfs_init(info))
-		return -EPERM;
+		return -ENOMEM;
 
 	sec_pm_log_init_log_idx();
 	sec_pm_log_register_notifier(info);
@@ -293,6 +304,8 @@ static int sec_pm_log_remove(struct platform_device *pdev)
 
 	dev_info(info->dev, "%s\n", __func__);
 	sec_pm_log_unregister_notifier(info);
+	remove_proc_subtree("sec_pm_log", NULL);
+	pm_log = NULL;
 
 	return 0;
 }
