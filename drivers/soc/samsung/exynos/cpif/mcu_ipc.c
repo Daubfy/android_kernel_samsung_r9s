@@ -27,8 +27,6 @@
 #include "mcu_ipc_priv.h"
 #include "modem_utils.h"
 
-#define	USE_FIXED_AFFINITY
-
 /* IRQ handler */
 static irqreturn_t cp_mbox_irq_handler(int irq, void *data)
 {
@@ -442,23 +440,7 @@ int cp_mbox_set_affinity(u32 idx, int affinity)
 	mif_debug("idx:%d affinity:0x%x\n", idx, affinity);
 	irq_data->affinity = affinity;
 
-#if IS_ENABLED(CONFIG_ARGOS)
-#ifdef USE_FIXED_AFFINITY
 	return irq_set_affinity_hint(irq_data->irq, cpumask_of(affinity));
-#else
-	if (!zalloc_cpumask_var(&irq_data->dmask, GFP_KERNEL))
-		return -ENOMEM;
-	if (!zalloc_cpumask_var(&irq_data->imask, GFP_KERNEL))
-		return -ENOMEM;
-
-	cpumask_or(irq_data->imask, irq_data->imask, cpumask_of(mask));
-	cpumask_copy(irq_data->dmask, get_default_cpu_mask());
-
-	return argos_irq_affinity_setup_label(irq, "IPC", irq_data->imask, irq_data->dmask);
-#endif
-#else /* CONFIG_ARGOS */
-	return irq_set_affinity_hint(irq_data->irq, cpumask_of(affinity));
-#endif /* CONFIG_ARGOS */
 }
 EXPORT_SYMBOL(cp_mbox_set_affinity);
 
@@ -466,7 +448,6 @@ EXPORT_SYMBOL(cp_mbox_set_affinity);
 static int cp_mbox_probe(struct platform_device *pdev)
 {
 	struct device *dev = &pdev->dev;
-	struct resource *res = NULL;
 	struct device_node *irq_np = NULL;
 	struct device_node *irq_child_np = NULL;
 	u32 count = 0;
@@ -490,8 +471,7 @@ static int cp_mbox_probe(struct platform_device *pdev)
 		pdev->dev.coherent_dma_mask = DMA_BIT_MASK(32);
 
 	/* Region */
-	res = platform_get_resource(pdev, IORESOURCE_MEM, 0);
-	mbox_data.ioaddr = devm_ioremap_resource(&pdev->dev, res);
+	mbox_data.ioaddr = devm_platform_ioremap_resource(pdev, 0);
 	if (IS_ERR(mbox_data.ioaddr)) {
 		mif_err("failed to request memory resource\n");
 		err = PTR_ERR(mbox_data.ioaddr);

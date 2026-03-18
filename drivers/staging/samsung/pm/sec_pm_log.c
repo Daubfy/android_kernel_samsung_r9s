@@ -63,13 +63,11 @@ static const char pm_qos_class_name[EXYNOS_PM_QOS_NUM_CLASSES][24] = {
 	"CSIS_THROUGHPUT", "CSIS_THROUGHPUT_MAX",
 	"ISP_THROUGHPUT", "ISP_THROUGHPUT_MAX",
 	"MFC1_THROUGHPUT", "MFC1_THROUGHPUT_MAX",
-	"NETWORK_THROUGHPUT",
 };
 
 static char pm_qos_exclusive_class[EXYNOS_PM_QOS_NUM_CLASSES] = {
 	[PM_QOS_DEVICE_THROUGHPUT] = 1,
 	[PM_QOS_DISPLAY_THROUGHPUT] = 1,
-	[PM_QOS_NETWORK_THROUGHPUT] = 1,
 };
 
 static struct proc_dir_entry *sec_pm_log_parent;
