@@ -39,13 +39,17 @@ struct light_t light_default = {
 static ssize_t light_vendor_show(struct device *dev,
 	struct device_attribute *attr, char *buf)
 {
-	return sprintf(buf, "%s\n", get_light(dev)->vendor);
+	light *p = get_light(dev);
+	if (!p) return -ENODEV;
+	return sprintf(buf, "%s\n", p->vendor);
 }
 
 static ssize_t light_name_show(struct device *dev,
 	struct device_attribute *attr, char *buf)
 {
-	return sprintf(buf, "%s\n", get_light(dev)->name);
+	light *p = get_light(dev);
+	if (!p) return -ENODEV;
+	return sprintf(buf, "%s\n", p->name);
 }
 
 static ssize_t light_lux_show(struct device *dev,
@@ -257,7 +261,9 @@ retries:
 static ssize_t light_circle_show(struct device *dev,
 	struct device_attribute *attr, char *buf)
 {
-	return get_light(dev)->get_light_circle(dev, buf);
+	light *p = get_light(dev);
+	if (!p) return -ENODEV;
+	return p->get_light_circle(dev, buf);
 }
 
 static int load_light_cal_from_nvm(struct ssp_data *data, u32 *light_cal_data, int size) {

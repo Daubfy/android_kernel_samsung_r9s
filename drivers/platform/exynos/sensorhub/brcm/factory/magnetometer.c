@@ -44,7 +44,9 @@ struct magnetometer_t mag_default = {
 static ssize_t magnetic_get_asa(struct device *dev,
 		struct device_attribute *attr, char *buf)
 {
-	return get_mag(dev_get_drvdata(dev))->get_magnetic_asa(dev, buf);
+	mag *p = get_mag(dev_get_drvdata(dev));
+	if (!p) return -ENODEV;
+	return p->get_magnetic_asa(dev, buf);
 }
 
 static ssize_t magnetic_get_status(struct device *dev,
@@ -302,13 +304,17 @@ static ssize_t hw_offset_show(struct device *dev,
 static ssize_t matrix_show(struct device *dev,
 	struct device_attribute *attr, char *buf)
 {
-	return get_mag(dev_get_drvdata(dev))->get_magnetic_matrix(dev,buf);
+	mag *p = get_mag(dev_get_drvdata(dev));
+	if (!p) return -ENODEV;
+	return p->get_magnetic_matrix(dev, buf);
 }
 
 static ssize_t matrix_store(struct device *dev,
 	struct device_attribute *attr, const char *buf, size_t size)
 {
-    return get_mag(dev_get_drvdata(dev))->set_magnetic_matrix(dev, buf, size);
+	mag *p = get_mag(dev_get_drvdata(dev));
+	if (!p) return -ENODEV;
+	return p->set_magnetic_matrix(dev, buf, size);
 }
 
 /* common functions */
@@ -316,13 +322,17 @@ static ssize_t matrix_store(struct device *dev,
 static ssize_t magnetic_vendor_show(struct device *dev,
 	struct device_attribute *attr, char *buf)
 {
-    return sprintf(buf, "%s\n", get_mag(dev_get_drvdata(dev))->vendor);
+	mag *p = get_mag(dev_get_drvdata(dev));
+	if (!p) return -ENODEV;
+	return sprintf(buf, "%s\n", p->vendor);
 }
 
 static ssize_t magnetic_name_show(struct device *dev,
 	struct device_attribute *attr, char *buf)
 {
-    return sprintf(buf, "%s\n", get_mag(dev_get_drvdata(dev))->name);
+	mag *p = get_mag(dev_get_drvdata(dev));
+	if (!p) return -ENODEV;
+	return sprintf(buf, "%s\n", p->name);
 }
 
 static ssize_t raw_data_show(struct device *dev,
@@ -539,12 +549,16 @@ static ssize_t adc_data_read(struct device *dev,
 static ssize_t magnetic_get_selftest(struct device *dev,
 	struct device_attribute *attr, char *buf)
 {
-	return get_mag(dev_get_drvdata(dev))->get_magnetic_selftest(dev, buf);
+	mag *p = get_mag(dev_get_drvdata(dev));
+	if (!p) return -ENODEV;
+	return p->get_magnetic_selftest(dev, buf);
 }
 static ssize_t si_param_show(struct device *dev,
 	struct device_attribute *attr, char *buf)
 {
-    return get_mag(dev_get_drvdata(dev))->get_magnetic_si_param(dev, buf);
+	mag *p = get_mag(dev_get_drvdata(dev));
+	if (!p) return -ENODEV;
+	return p->get_magnetic_si_param(dev, buf);
 }
 
 static DEVICE_ATTR(name, 0440, magnetic_name_show, NULL);

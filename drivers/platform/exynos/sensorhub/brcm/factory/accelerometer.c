@@ -181,25 +181,33 @@ int accel_do_calibrate(struct ssp_data *data, int iEnable, const int max_accel_1
 static ssize_t accel_vendor_show(struct device *dev,
 	struct device_attribute *attr, char *buf)
 {
-	return sprintf(buf, "%s\n", get_accel(dev)->vendor);
+	accel *p = get_accel(dev);
+	if (!p) return -ENODEV;
+	return sprintf(buf, "%s\n", p->vendor);
 }
 
 static ssize_t accel_name_show(struct device *dev,
 	struct device_attribute *attr, char *buf)
 {
-    return sprintf(buf, "%s\n", get_accel(dev)->name);
+	accel *p = get_accel(dev);
+	if (!p) return -ENODEV;
+	return sprintf(buf, "%s\n", p->name);
 }
 
 static ssize_t accel_calibration_show(struct device *dev,
 	struct device_attribute *attr, char *buf)
 {
-    return get_accel(dev)->get_accel_calibration(dev, buf);
+	accel *p = get_accel(dev);
+	if (!p) return -ENODEV;
+	return p->get_accel_calibration(dev, buf);
 }
 
 static ssize_t accel_calibration_store(struct device *dev,
 	struct device_attribute *attr, const char *buf, size_t size)
 {
-	return get_accel(dev)->set_accel_calibration(dev, buf, size);
+	accel *p = get_accel(dev);
+	if (!p) return -ENODEV;
+	return p->set_accel_calibration(dev, buf, size);
 }
 
 static ssize_t raw_data_read(struct device *dev,
@@ -216,25 +224,33 @@ static ssize_t raw_data_read(struct device *dev,
 static ssize_t accel_reactive_alert_show(struct device *dev,
 	struct device_attribute *attr, char *buf)
 {
-    return get_accel(dev)->get_accel_reactive_alert(dev, buf);
+	accel *p = get_accel(dev);
+	if (!p) return -ENODEV;
+	return p->get_accel_reactive_alert(dev, buf);
 }
 
 static ssize_t accel_reactive_alert_store(struct device *dev,
 	struct device_attribute *attr, const char *buf, size_t size)
 {
-    return get_accel(dev)->set_accel_reactive_alert(dev, buf,size);
+	accel *p = get_accel(dev);
+	if (!p) return -ENODEV;
+	return p->set_accel_reactive_alert(dev, buf, size);
 }
 
 static ssize_t accel_hw_selftest_show(struct device *dev,
 	struct device_attribute *attr, char *buf)
 {
-    return get_accel(dev)->get_accel_selftest(dev, buf);
+	accel *p = get_accel(dev);
+	if (!p) return -ENODEV;
+	return p->get_accel_selftest(dev, buf);
 }
 
 static ssize_t accel_lowpassfilter_store(struct device *dev,
 	struct device_attribute *attr, const char *buf, size_t size)
 {
-    return get_accel(dev)->set_accel_lowpassfilter(dev, buf, size);
+	accel *p = get_accel(dev);
+	if (!p) return -ENODEV;
+	return p->set_accel_lowpassfilter(dev, buf, size);
 }
 
 static ssize_t accel_scale_range_show(struct device *dev,

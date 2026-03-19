@@ -25,28 +25,35 @@ void push_back(struct sensor_manager *sm, const char* key, void* item) {
 }
 
 void* get_sensor_ptr(struct ssp_data *data, struct sensor_manager *sm, int type) { 
-    //struct ssp_data *data = dev_get_drvdata(dev);
-    int i = 0;
+	//struct ssp_data *data = dev_get_drvdata(dev);
+	int i = 0;
 
-    if (sm->found == true) {
-        goto default_get_sensor_ptr;
-    }
+	if (sm->found == true) {
+		goto default_get_sensor_ptr;
+	}
 
-    if(data->sensor_name[type][0] == 0){
-        return sm->item[0];
-    }
+	if(data->sensor_name[type][0] == 0){
+		return sm->item[0];
+	}
 
-    for (i = 0; i < sm->size; i++){
-            if(strcmp(data->sensor_name[type], sm->key[i]) == 0) {
-                sm->index = i;
-                sm->found = true;
-                pr_info("[SSP] %s: index: %d sensor_name: %s\n", __func__, sm->index, data->sensor_name[type]);          
-                break;
-            }
-    }
+	for (i = 0; i < sm->size; i++) {
+		if(strcmp(data->sensor_name[type], sm->key[i]) == 0) {
+			sm->index = i;
+			sm->found = true;
+			pr_info("[SSP] %s: index: %d sensor_name: %s\n",
+					__func__, sm->index, data->sensor_name[type]);
+			break;
+		}
+	}
+
+	if (!sm->found) {
+		pr_warn("[SSP] %s: sensor_name '%s' not found in manager (size: %d), using fallback\n",
+				__func__, data->sensor_name[type], sm->size);
+		return sm->size > 0 ? sm->item[0] : NULL;
+	}
 
 default_get_sensor_ptr:
-    return sm->item[sm->index];
+	return sm->item[sm->index];
 }
 
 ssize_t sensor_default_show(struct device *dev, char *buf) { return 0; }

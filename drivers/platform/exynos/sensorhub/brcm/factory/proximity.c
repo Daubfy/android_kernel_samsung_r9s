@@ -99,13 +99,17 @@ static u16 get_proximity_all_threshold(struct ssp_data *data, int threshold_type
 static ssize_t proximity_vendor_show(struct device *dev,
 	struct device_attribute *attr, char *buf)
 {
-	return sprintf(buf, "%s\n",  get_prox(dev)->vendor);
+	prox *p = get_prox(dev);
+	if (!p) return -ENODEV;
+	return sprintf(buf, "%s\n", p->vendor);
 }
 
 static ssize_t proximity_name_show(struct device *dev,
 	struct device_attribute *attr, char *buf)
 {
-	return sprintf(buf, "%s\n",  get_prox(dev)->name);
+	prox *p = get_prox(dev);
+	if (!p) return -ENODEV;
+	return sprintf(buf, "%s\n", p->name);
 }
 
 static ssize_t proximity_probe_show(struct device *dev,
@@ -678,7 +682,9 @@ static ssize_t proximity_offset_pass_show(struct device *dev,
 static ssize_t proximity_position_show(struct device *dev,
 	struct device_attribute *attr, char *buf)
 {
-	return get_prox(dev)->get_prox_position(dev, buf);
+	prox *p = get_prox(dev);
+	if (!p) return -ENODEV;
+	return p->get_prox_position(dev, buf);
 }
 
 static ssize_t proximity_trim_check_show(struct device *dev,

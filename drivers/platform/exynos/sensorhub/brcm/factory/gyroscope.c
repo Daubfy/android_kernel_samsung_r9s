@@ -156,13 +156,17 @@ exit:
 static ssize_t gyro_vendor_show(struct device *dev,
 	struct device_attribute *attr, char *buf)
 {
-   	return sprintf(buf, "%s\n", get_gyro(dev)->vendor);
+	gyro *p = get_gyro(dev);
+	if (!p) return -ENODEV;
+	return sprintf(buf, "%s\n", p->vendor);
 }
 
 static ssize_t gyro_name_show(struct device *dev,
 	struct device_attribute *attr, char *buf)
 {
-    return sprintf(buf, "%s\n", get_gyro(dev)->name);
+	gyro *p = get_gyro(dev);
+	if (!p) return -ENODEV;
+	return sprintf(buf, "%s\n", p->name);
 }
 
 static ssize_t selftest_revised_show(struct device *dev,
@@ -174,37 +178,49 @@ static ssize_t selftest_revised_show(struct device *dev,
 static ssize_t gyro_power_off(struct device *dev,
 	struct device_attribute *attr, char *buf)
 {
-	return get_gyro(dev)->get_gyro_power_off(dev, buf);
+	gyro *p = get_gyro(dev);
+	if (!p) return -ENODEV;
+	return p->get_gyro_power_off(dev, buf);
 }
 
 static ssize_t gyro_power_on(struct device *dev,
 	struct device_attribute *attr, char *buf)
 {
-	return get_gyro(dev)->get_gyro_power_on(dev, buf);
+	gyro *p = get_gyro(dev);
+	if (!p) return -ENODEV;
+	return p->get_gyro_power_on(dev, buf);
 }
 
 static ssize_t gyro_get_temperature(struct device *dev,
 	struct device_attribute *attr, char *buf)
 {
-	return get_gyro(dev)->get_gyro_temperature(dev,buf);
+	gyro *p = get_gyro(dev);
+	if (!p) return -ENODEV;
+	return p->get_gyro_temperature(dev, buf);
 }
 
 static ssize_t gyro_selftest_show(struct device *dev,
 	struct device_attribute *attr, char *buf)
 {
-	return get_gyro(dev)->get_gyro_selftest(dev,buf);
+	gyro *p = get_gyro(dev);
+	if (!p) return -ENODEV;
+	return p->get_gyro_selftest(dev, buf);
 }
 
 static ssize_t gyro_selftest_dps_store(struct device *dev,
 	struct device_attribute *attr, const char *buf, size_t count)
 {
-	return get_gyro(dev)->set_gyro_selftest_dps(dev,buf,count);
+	gyro *p = get_gyro(dev);
+	if (!p) return -ENODEV;
+	return p->set_gyro_selftest_dps(dev, buf, count);
 }
 
 static ssize_t gyro_selftest_dps_show(struct device *dev,
 	struct device_attribute *attr, char *buf)
 {
-	return get_gyro(dev)->get_gyro_selftest_dps(dev,buf);
+	gyro *p = get_gyro(dev);
+	if (!p) return -ENODEV;
+	return p->get_gyro_selftest_dps(dev, buf);
 }
 
 static ssize_t gyro_calibration_info_show(struct device *dev,

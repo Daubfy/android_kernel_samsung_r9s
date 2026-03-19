@@ -80,13 +80,17 @@ static ssize_t sea_level_pressure_store(struct device *dev,
 static ssize_t pressure_cabratioin_show(struct device *dev,
 	struct device_attribute *attr, char *buf)
 {
-	return get_baro(dev)->get_baro_calibration(dev, buf);
+	baro *p = get_baro(dev);
+	if (!p) return -ENODEV;
+	return p->get_baro_calibration(dev, buf);
 }
 
 static ssize_t pressure_cabratioin_store(struct device *dev,
 	struct device_attribute *attr, const char *buf, size_t size)
 {
-	return get_baro(dev)->set_baro_calibration(dev, buf, size);
+	baro *p = get_baro(dev);
+	if (!p) return -ENODEV;
+	return p->set_baro_calibration(dev, buf, size);
 }
 
 static ssize_t pressure_selftest_show(struct device *dev,
@@ -117,13 +121,17 @@ static ssize_t pressure_selftest_show(struct device *dev,
 static ssize_t pressure_name_show(struct device *dev,
 	struct device_attribute *attr, char *buf)
 {
-	return sprintf(buf, "%s\n", get_baro(dev)->name);
+	baro *p = get_baro(dev);
+	if (!p) return -ENODEV;
+	return sprintf(buf, "%s\n", p->name);
 }
 
 static ssize_t pressure_vendor_show(struct device *dev,
 	struct device_attribute *attr, char *buf)
 {
-	return sprintf(buf, "%s\n", get_baro(dev)->vendor);
+	baro *p = get_baro(dev);
+	if (!p) return -ENODEV;
+	return sprintf(buf, "%s\n", p->vendor);
 }
 
 static ssize_t pressure_temperature_show(struct device *dev,
