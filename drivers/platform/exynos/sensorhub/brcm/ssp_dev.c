@@ -834,9 +834,16 @@ void ssp_reset_work_func(struct work_struct *work)
 	u64 current_timestamp = get_current_timestamp();
 
 	pr_err("[SSP]: resumetimestamp %lld, current_timestamp %lld\n", data->resumeTimestamp, current_timestamp);
-	if (data->resetting == false && current_timestamp - data->resumeTimestamp < 3000000000ULL) {
+	if (data->resetting == false
+#ifdef CONFIG_SENSORS_SSP_HIFI_BATCHING
+			&& data->bIsResumed == true
+#endif
+			&& current_timestamp - data->resumeTimestamp < 500000000ULL) {
 		mutex_lock(&data->ssp_enable_mutex);
 		pr_err("[SSP]: reset scenario, flip cover issue.\n");
+#ifdef CONFIG_SENSORS_SSP_HIFI_BATCHING
+		data->bIsResumed = false;
+#endif
 		reset_mcu(data);
 		mutex_unlock(&data->ssp_enable_mutex);
 	}

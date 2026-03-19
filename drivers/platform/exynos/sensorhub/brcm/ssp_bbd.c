@@ -201,7 +201,10 @@ int bbd_do_transfer(struct ssp_data *data, struct ssp_msg *msg,
 
 		pr_err("[SSPBBD] %s(): queue work to sensorhub reset(%lld, %lld)\n",
 				__func__, data->resumeTimestamp, current_timestamp);
-		schedule_delayed_work(&data->work_ssp_reset, msecs_to_jiffies(100));
+		if (!data->resetting)
+			schedule_delayed_work(&data->work_ssp_reset, msecs_to_jiffies(100));
+		else
+			pr_info("[SSPBBD] %s(): reset already in progress, skip\n", __func__);
 	}
 
 	return status;
